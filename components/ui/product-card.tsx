@@ -1,5 +1,6 @@
 'use client';
 
+import { MouseEventHandler } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Expand, ShoppingCart } from 'lucide-react';
@@ -7,6 +8,8 @@ import { Expand, ShoppingCart } from 'lucide-react';
 import { Product } from '@/types';
 import IconButton from './icon-button';
 import Currency from './currency';
+import { usePreviewModal } from '@/hooks/use-preview-modal';
+import useCart from '@/hooks/use-cart';
 
 interface ProductCardProps {
   data: Product;
@@ -14,9 +17,21 @@ interface ProductCardProps {
 
 const ProductCard = ({ data }: ProductCardProps) => {
   const router = useRouter();
+  const previewModal = usePreviewModal();
+  const cart = useCart();
 
   const handleClick = () => {
     router.push(`/product/${data.id}`);
+  };
+
+  const onPreview: MouseEventHandler<HTMLButtonElement> = (event) => {
+    event.stopPropagation();
+    previewModal.open(data);
+  };
+
+  const onAddToCart: MouseEventHandler<HTMLButtonElement> = (event) => {
+    event.stopPropagation();
+    cart.addItem(data);
   };
 
   return (
@@ -36,11 +51,11 @@ const ProductCard = ({ data }: ProductCardProps) => {
         <div className="opacity-0 group-hover:opacity-100 transition-all duration-[400ms] translate-y-4 group-hover:translate-y-0 absolute w-full px-6 bottom-5">
           <div className="flex gap-x-6 justify-center">
             <IconButton
-              onClick={() => {}}
+              onClick={onPreview}
               icon={<Expand size={18} className="text-gray-600" />}
             />
             <IconButton
-              onClick={() => {}}
+              onClick={onAddToCart}
               icon={<ShoppingCart size={18} className="text-gray-600" />}
             />
           </div>
